@@ -10,7 +10,7 @@ permissions:
   contents: read
   actions: read
 env:
-  EDITION: ${{ github.ref_name == 'V1' && 'Simple' || 'Full' }}
+  EDITION: Full
 jobs:
   installer:
     if: inputs.installer_run == ''
@@ -73,7 +73,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Installer inputs differ' }
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name == 'V1' && '4527c8e3e1de478abaefb96895e78b2e5a6d820f' || '0c04f2f4df93216fd15a112501b7cca5b95a3f7a' }}
+          ref: 0c04f2f4df93216fd15a112501b7cca5b95a3f7a
           path: previous
       - uses: actions/checkout@v4
         with:
