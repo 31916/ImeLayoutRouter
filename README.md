@@ -1,11 +1,11 @@
 # IMELayoutRouter (IME Layout Router)
 
 [Official downloads / 公式ダウンロード](https://31916.ch/IMELayoutRouter/)
-— IMEの直接入力を、指定したWindows入力レイアウトで。日本語簡易版V1と多機能版V2を配布しています。
+— IMEの直接入力を、指定したWindows入力レイアウトで。V1で多機能版を配布しています。
 
 A Windows tray utility that selects an existing Windows input layout for IME
 direct/Latin input. Choose a source IME and a target layout already enabled in
-Windows. V1 covers Japanese; V2 also offers Chinese and Korean source selection.
+Windows. V1 supports Japanese, Chinese and Korean source selection.
 
 不具合の報告では、入力した文章・個人の文書・パスワードを添付しないでください。
 診断ファイルを共有する前に、[公開時の注意と脆弱性の非公開報告先](SECURITY.md)を確認してください。
@@ -43,33 +43,28 @@ additional IMEs/layouts. "Layout switching" means selecting an existing Windows
 input layout. An application can reject the request; see the compatibility
 limits and edition notes for the scope of testing.
 
-The implementation makes the decision in [RoutingPolicy.cs](https://github.com/31916/ImeLayoutRouter/blob/V2/RoutingPolicy.cs)
-and sends the request in [RoutingMonitor.cs](https://github.com/31916/ImeLayoutRouter/blob/V2/RoutingMonitor.cs), using Windows'
+The implementation makes the decision in [RoutingPolicy.cs](https://github.com/31916/ImeLayoutRouter/blob/V1/RoutingPolicy.cs)
+and sends the request in [RoutingMonitor.cs](https://github.com/31916/ImeLayoutRouter/blob/V1/RoutingMonitor.cs), using Windows'
 [WM_INPUTLANGCHANGEREQUEST message](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-inputlangchangerequest).
 
 ## Branches / ブランチ
 
 | Branch | Role | Default build |
 | --- | --- | --- |
-| [V1](https://github.com/31916/ImeLayoutRouter/tree/V1) | 日本語簡易版 / Japanese essentials | `Simple` |
-| [V2](https://github.com/31916/ImeLayoutRouter/tree/V2) | メイン・多機能版 / Main development branch | `Full` |
+| V1 | メイン・多機能版 / Main development branch | `Full` |
 
-V1 includes the repaired routing engine, Japanese-only setup, source/target
-selection and startup. V2 adds CJK selection, Japanese/English UI, application
-rules, status, shortcuts and guided setup. Fixes are shared; V1 excludes the
-advanced UI and runtime modules at build time. `dotnet build -c Release` uses
-the branch's default. Override with `-p:Edition=Simple` or `-p:Edition=Full`.
+V1 includes Japanese and English settings, application rules, shortcuts and guided setup.
 
-**Ver1.1.3 / Ver2.0.3** はChrome・Edgeが通常のテキスト欄としてWindowsに伝える数字欄に対応します。
+**Ver2.0.3** はChrome・Edgeが通常のテキスト欄としてWindowsに伝える数字欄に対応します。
 対象サイトでの自動切替には、インストーラーの任意の拡張を選び、ブラウザーでそのサイトを有効にしてください。
 通常の数値欄（`type="number"`）とメール欄には、これまでどおりWindowsの判定を使います。
-[拡張の設定手順と対象範囲](https://github.com/31916/ImeLayoutRouter/blob/V2/browser-extension/README.md#日本語)
+[拡張の設定手順と対象範囲](https://github.com/31916/ImeLayoutRouter/blob/V1/browser-extension/README.md#日本語)
 
-**Ver1.1.3 (Japanese essentials) and Ver2.0.3 (full edition)** add optional
+**Ver2.0.3 (full edition)** adds optional
 Chrome/Edge support for numeric fields that Windows reports as text. Enable
 the companion for each site where you need it. Standard number and email
 fields continue to use the Windows accessibility path.
-[Companion setup and supported fields](https://github.com/31916/ImeLayoutRouter/blob/V2/browser-extension/README.md#english)
+[Companion setup and supported fields](https://github.com/31916/ImeLayoutRouter/blob/V1/browser-extension/README.md#english)
 
 ## Download and upgrade
 
@@ -82,15 +77,14 @@ Release notes: [Ver1.1.3](docs/releases/v1-1.1.3.md) / [English](docs/releases/v
 Installers are distributed directly from this website, with tested environments and limitations.
 The old prototype release has been retired; GitHub Releases is no longer used.
 
-Choose `ImeLayoutRouter-1.1.3-Setup.exe` (Japanese essentials) or
-`ImeLayoutRouter-2.0.3-Setup.exe` (full edition). Check its SHA-256 against
+Choose `ImeLayoutRouter-2.0.3-Setup.exe` (full edition). Check its SHA-256 against
 the checksum file on the download page.
 The self-contained Windows x64 package does not require a separate .NET install.
 
 1. Exit an older running copy using its tray menu before upgrading from v1.
 2. Start the new application and open **Settings**.
 3. Select a **Source IME** and **Target Keyboard Layout**.
-4. In V2, optionally enable **Route all enabled Japanese, Chinese and Korean IMEs**.
+4. In V1, optionally enable **Route all enabled Japanese, Chinese and Korean IMEs**.
 5. Save. Legacy `settings.json` can be imported. New saves use `settings-v1.json`
    or `settings-v2.json` and preserve the original file. Only one edition runs at a time.
 
@@ -130,7 +124,7 @@ In a normal field, returning from the target layout to an IME requests native
 input. Japanese restores hiragana; Chinese/Korean retain their width preferences.
 Full-width Latin is preserved in ordinary fields.
 
-## V2 tray controls
+## V1 tray controls
 
 - **Settings** — select the input language(s) and target layout.
 - **Pause routing** — suspend/resume automatic changes.
@@ -144,7 +138,7 @@ Full-width Latin is preserved in ordinary fields.
 A second launch opens the existing instance's settings, including across editions.
 A monitor failure is reported through the tray rather than silently stopping.
 
-## V2 guided setup and application rules
+## V1 guided setup and application rules
 
 Settings now has four guided pages, displayed in Japanese or English according
 to the Windows UI language: IME/layout, applications, shortcuts and a typing check.
@@ -171,7 +165,7 @@ request in the same window; it does not force the IME into a conversion mode.
 
 Settings schema 3 preserves schema 1/2 selections and adds these preferences.
 Back up settings before downgrading: older binaries cannot read schema 3.
-See [priority feature validation](https://github.com/31916/ImeLayoutRouter/blob/V2/docs/priority-features.md) for the remaining
+See [priority feature validation](https://github.com/31916/ImeLayoutRouter/blob/V1/docs/priority-features.md) for the remaining
 interactive checks. The full acceptance coverage is still incomplete.
 
 ## Version progression
@@ -252,4 +246,4 @@ Read-only diagnostic CLI (works alongside an existing router):
 
 Configuration is stored in `%LOCALAPPDATA%\ImeLayoutRouter\settings-v1.json`
 or `settings-v2.json`; legacy `settings.json` is imported without replacing it.
-See [the investigation](https://github.com/31916/ImeLayoutRouter/blob/V2/docs/diagnosis.md) and [change log](CHANGELOG.md).
+See [the investigation](https://github.com/31916/ImeLayoutRouter/blob/V1/docs/diagnosis.md) and [change log](CHANGELOG.md).

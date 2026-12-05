@@ -8,7 +8,7 @@
   pattern without accessing typed text or sending site addresses to the app.
 - The Windows app checks the foreground browser, focused field and freshness
   of the result before requesting the user's configured target layout.
-  [Installation and per-site setup](https://github.com/31916/ImeLayoutRouter/blob/V2/browser-extension/README.md)
+  [Installation and per-site setup](https://github.com/31916/ImeLayoutRouter/blob/V1/browser-extension/README.md)
 
 ## 2026-10-20 — Ver1.1.2 / Ver2.0.2
 
@@ -49,7 +49,7 @@
 - Add five regression cases and an opt-in, metadata-only Windows diagnostic.
 - V1/V2 builds and noninteractive settings checks pass. Physical-key verification
   on the reported contact page is still pending and is not counted as a successful
-  compatibility test. See [validation details](https://github.com/31916/ImeLayoutRouter/blob/V2/docs/browser-field-fix-2026-09-26.md).
+  compatibility test. See [validation details](https://github.com/31916/ImeLayoutRouter/blob/V1/docs/browser-field-fix-2026-09-26.md).
 - Use a single version label on the download page and installer filenames:
   `Ver1.1.1` / `Ver2.0.1`, and `ImeLayoutRouter-<version>-Setup.exe`.
 
@@ -62,7 +62,7 @@
 - V1 excludes advanced controls and runtime modules; V2 includes the controls below.
 - Native Google Japanese/Swiss layout checks and installer lifecycle checks passed; browser
   fields, Microsoft Japanese, Chinese and Korean IME composition remain unverified.
-  See [acceptance evidence](https://github.com/31916/ImeLayoutRouter/blob/V2/docs/acceptance-2026-09-20.md).
+  See [acceptance evidence](https://github.com/31916/ImeLayoutRouter/blob/V1/docs/acceptance-2026-09-20.md).
 
 ### V2 routing controls
 
