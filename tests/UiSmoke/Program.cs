@@ -41,7 +41,8 @@ static class UiSmoke
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
             using var form = new SettingsForm(config, false, ([source], [target]));
             var restored = form.ReadConfiguration() ?? throw new Exception("Configuration lost in settings UI");
-            if (!restored.Source.HasSameIdentityAs(source) || !restored.Target.HasSameIdentityAs(target)
+            if (!form.Text.StartsWith("IME Layout Router V1 — ", StringComparison.Ordinal)
+                || !restored.Source.HasSameIdentityAs(source) || !restored.Target.HasSameIdentityAs(target)
                 || restored.Preferences.PauseKey != preferences.PauseKey || !restored.Preferences.HotkeysEnabled
                 || restored.Preferences.ApplicationRules.Length != 2
                 || restored.Preferences.Resolve(@"C:\Games\game.exe") != ApplicationRoutingMode.Disabled

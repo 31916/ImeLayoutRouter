@@ -2,27 +2,36 @@
   #define Edition "Full"
 #endif
 #if Edition == "Simple"
-  #define EditionName "V1"
+  #define ProductName "IME Layout Router V1"
+  #define BrowserRegistration "V1"
   #define AppVersion "1.1.3"
+  #define InstallerFilename "ImeLayoutRouter-1.1.3-Setup"
   #define PeerEdition "V2"
   #define EditionId "{{CB27A979-27AB-40E2-A613-52CC5EFCB128}"
 #else
-  #define EditionName "V2"
-  #define AppVersion "2.0.3"
+  #define ProductName "IME Layout Router V1 Full"
+  ; Keep the full edition's browser registration and AppId for in-place updates.
+  #define BrowserRegistration "V2"
+  #define AppVersion "1.1.0"
+  #define InstallerFilename "ImeLayoutRouter-V1-Full-1.1.0-Setup"
   #define PeerEdition "V1"
   #define EditionId "{{62EBC270-35B4-4E79-A170-426D38FEAA8C}"
 #endif
 
 [Setup]
 AppId={#EditionId}
-AppName=IME Layout Router {#EditionName}
+AppName={#ProductName}
 AppVersion={#AppVersion}
+VersionInfoProductName={#ProductName}
 VersionInfoVersion={#AppVersion}
 AppPublisher=31916
-DefaultDirName={localappdata}\Programs\IME Layout Router {#EditionName}
-DefaultGroupName=IME Layout Router {#EditionName}
+DefaultDirName={localappdata}\Programs\{#ProductName}
+DefaultGroupName={#ProductName}
+#if Edition == "Full"
+UsePreviousGroup=no
+#endif
 OutputDir=output
-OutputBaseFilename=ImeLayoutRouter-{#AppVersion}-Setup
+OutputBaseFilename={#InstallerFilename}
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
@@ -60,8 +69,15 @@ Source: "numeric-host.json"; DestDir: "{app}"; Tasks: numericbrowser; Flags: ign
 Source: "..\browser-extension\*"; DestDir: "{app}\browser-extension"; Tasks: numericbrowser; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\IME Layout Router {#EditionName}"; Filename: "{app}\ImeLayoutRouter.exe"
-Name: "{userdesktop}\IME Layout Router {#EditionName}"; Filename: "{app}\ImeLayoutRouter.exe"; Tasks: desktopicon
+Name: "{group}\{#ProductName}"; Filename: "{app}\ImeLayoutRouter.exe"
+Name: "{userdesktop}\{#ProductName}"; Filename: "{app}\ImeLayoutRouter.exe"; Tasks: desktopicon
+
+#if Edition == "Full"
+[InstallDelete]
+Type: files; Name: "{userprograms}\IME Layout Router V2\IME Layout Router V2.lnk"
+Type: dirifempty; Name: "{userprograms}\IME Layout Router V2"
+Type: files; Name: "{userdesktop}\IME Layout Router V2.lnk"
+#endif
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopShortcut}"; GroupDescription: "{cm:Shortcuts}"; Flags: unchecked
@@ -74,7 +90,7 @@ Filename: "{app}\ImeLayoutRouter.exe"; Parameters: "--first-run"; Description: "
 ; Preserve an existing opt-in when replacing the prototype. Do not enable a
 ; missing entry, take another edition's slot, or change Windows startup approval.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "ImeLayoutRouter"; ValueData: """{app}\ImeLayoutRouter.exe"""; Check: ShouldMigratePrototypeStartup
-Root: HKCU; Subkey: "Software\31916\IMELayoutRouter\NumericHost"; ValueType: string; ValueName: "{#EditionName}"; ValueData: "{app}\numeric-host.json"; Tasks: numericbrowser
+Root: HKCU; Subkey: "Software\31916\IMELayoutRouter\NumericHost"; ValueType: string; ValueName: "{#BrowserRegistration}"; ValueData: "{app}\numeric-host.json"; Tasks: numericbrowser
 Root: HKCU; Subkey: "Software\Google\Chrome\NativeMessagingHosts\ch.imelayoutrouter.numeric"; ValueType: string; ValueData: "{app}\numeric-host.json"; Tasks: numericbrowser
 Root: HKCU; Subkey: "Software\Microsoft\Edge\NativeMessagingHosts\ch.imelayoutrouter.numeric"; ValueType: string; ValueData: "{app}\numeric-host.json"; Tasks: numericbrowser
 
@@ -115,9 +131,9 @@ begin
   RegQueryStringValue(HKCU, 'Software\31916\IMELayoutRouter\NumericHost', '{#PeerEdition}', PeerManifest);
   RestoreBrowserRegistration('Software\Google\Chrome\NativeMessagingHosts\ch.imelayoutrouter.numeric', OwnManifest, PeerManifest);
   RestoreBrowserRegistration('Software\Microsoft\Edge\NativeMessagingHosts\ch.imelayoutrouter.numeric', OwnManifest, PeerManifest);
-  if RegQueryStringValue(HKCU, 'Software\31916\IMELayoutRouter\NumericHost', '{#EditionName}', Registered) and
+  if RegQueryStringValue(HKCU, 'Software\31916\IMELayoutRouter\NumericHost', '{#BrowserRegistration}', Registered) and
      (CompareText(Registered, OwnManifest) = 0) then begin
-    RegDeleteValue(HKCU, 'Software\31916\IMELayoutRouter\NumericHost', '{#EditionName}');
+    RegDeleteValue(HKCU, 'Software\31916\IMELayoutRouter\NumericHost', '{#BrowserRegistration}');
     RegDeleteKeyIfEmpty(HKCU, 'Software\31916\IMELayoutRouter\NumericHost');
   end;
 end;

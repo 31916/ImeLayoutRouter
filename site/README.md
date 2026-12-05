@@ -4,8 +4,8 @@ The production download pages are maintained in
 [31916/31916.github.io](https://github.com/31916/31916.github.io/tree/main/IMELayoutRouter),
 and published by that repository's GitHub Pages workflow:
 
-- Japanese: https://31916.ch/IMELayoutRouter/
-- English: https://31916.ch/IMELayoutRouter/en.html
+- Japanese: https://31916.ch/ime/
+- English: https://31916.ch/ime/en/
 
 This application repository contains the original icon, social sharing images,
 their generator and version articles. It does not build or deploy a second copy
@@ -18,13 +18,10 @@ Existing installers are maintained in the website repository and are unaffected.
 Use `Assets/app.ico` unchanged in the application and website. The social images
 are 1200 x 630 PNG files composed from this icon and the forest-green/ivory palette:
 
-- `site/social-ja-v2.png`
-- `site/social-en-v2.png`
+- `site/social-ja-v1-full.png`
+- `site/social-en-v1-full.png`
 
-The `social-*-v1.png` files intentionally contain the same corrected artwork;
-previously shared cards may still request those URLs. Keep these compatibility
-assets even though their contents are duplicated. The suffix identifies the
-image revision, not the application's V1/V2 edition.
+Keep the older sharing images at their existing URLs for previously shared links.
 
 Regenerate the images on Windows with:
 
@@ -51,7 +48,7 @@ dated news items, and link to the Japanese/English articles in `docs/releases/`
 for features, installation steps, checksums and compatibility limits. Keep those
 limits equivalent in both languages, including tests that remain incomplete.
 
-The canonical path is `/IMELayoutRouter/`. The website build retains legacy
+The canonical path is `/ime/`. The website build retains legacy
 `/IMELayOutRouter/` redirects and old direct asset/download URLs. Canonical URLs,
 reciprocal language links, sharing metadata and sitemaps belong to the production
 website. Do not manufacture reviews, ratings or compatibility claims for search.
@@ -67,5 +64,5 @@ website. Do not manufacture reviews, ratings or compatibility claims for search.
 
 GitHub Releases is not used for distribution. The website packager uses an
 explicit allowlist; do not recursively publish a working directory containing
-local logs or credentials. Retain existing downloadable installers and archived
-version articles when adding a release.
+local logs or credentials. Retain archived version articles. Follow the release
+plan for installers that are due to be retired.

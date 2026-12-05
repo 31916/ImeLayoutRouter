@@ -12,12 +12,13 @@ $installDirectory = [IO.Path]::GetFullPath((Join-Path $root $Edition))
 if (!$installDirectory.StartsWith($root.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Installation must stay inside the test root.'
 }
-$editionName = if ($Edition -eq 'Simple') { 'V1' } else { 'V2' }
-$expectedVersion = if ($Edition -eq 'Simple') { '1.1.3' } else { '2.0.3' }
+$browserRegistration = if ($Edition -eq 'Simple') { 'V1' } else { 'V2' }
+$expectedProduct = if ($Edition -eq 'Simple') { 'IME Layout Router V1' } else { 'IME Layout Router V1 Full' }
+$expectedVersion = if ($Edition -eq 'Simple') { '1.1.3' } else { '1.1.0' }
 $expectedIconHash = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot '../Assets/app.ico') -Algorithm SHA256).Hash
 $appId = if ($Edition -eq 'Simple') { '{CB27A979-27AB-40E2-A613-52CC5EFCB128}' } else { '{62EBC270-35B4-4E79-A170-426D38FEAA8C}' }
 $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\${appId}_is1"
-if (Test-Path -LiteralPath $uninstallKey) { throw "$editionName is already installed; refusing to replace its registration." }
+if (Test-Path -LiteralPath $uninstallKey) { throw "$Edition is already installed; refusing to replace its registration." }
 if (Test-Path -LiteralPath $installDirectory) { throw 'Use a fresh test directory.' }
 if (Get-Process ImeLayoutRouter -ErrorAction SilentlyContinue) { throw 'Exit the running application before lifecycle tests.' }
 New-Item -ItemType Directory -Path $root -Force | Out-Null
@@ -32,15 +33,22 @@ function Get-SettingsFingerprint {
 $settingsBefore = Get-SettingsFingerprint
 $exe = Join-Path $installDirectory 'ImeLayoutRouter.exe'
 $uninstaller = Join-Path $installDirectory 'unins000.exe'
-function Install-TestPackage([string]$phase, [string]$package = $installerPath, [string]$version = $expectedVersion, [string]$tasks = '') {
-    $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOICONS', ('/TASKS="' + $tasks + '"'),
-        ('/DIR="' + $installDirectory + '"'), ('/LOG="' + (Join-Path $root "$Edition-$phase.log") + '"'))
+function Install-TestPackage([string]$phase, [string]$package = $installerPath, [string]$version = $expectedVersion,
+        [string]$tasks = '', [string]$productName = $expectedProduct, [switch]$reusePreviousChoices) {
+    $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOICONS',
+        ('/LOG="' + (Join-Path $root "$Edition-$phase.log") + '"'))
+    if (!$reusePreviousChoices) {
+        $arguments += ('/TASKS="' + $tasks + '"'), ('/DIR="' + $installDirectory + '"')
+    }
     $process = Start-Process -FilePath $package -ArgumentList $arguments -WindowStyle Hidden -PassThru -Wait
     if ($process.ExitCode -ne 0) { throw "Installer failed: $($process.ExitCode)" }
     if (!(Test-Path -LiteralPath $exe)) { throw 'Installed executable missing.' }
     $registration = Get-ItemProperty -LiteralPath $uninstallKey
     if ($registration.InstallLocation.TrimEnd('\') -ne $installDirectory) { throw 'Unexpected installation registration.' }
-    if (!(Get-Item -LiteralPath $exe).VersionInfo.ProductName.Contains($editionName)) { throw 'Wrong product edition in executable.' }
+    if (!(Get-Item -LiteralPath $exe).VersionInfo.ProductName.StartsWith($productName, [StringComparison]::Ordinal) -or
+        !$registration.DisplayName.StartsWith($productName, [StringComparison]::Ordinal)) { throw 'Wrong product name in executable or installer registration.' }
+    if ($Edition -eq 'Full' -and $package -eq $installerPath -and
+        (Get-Item -LiteralPath $package).VersionInfo.ProductName -ne $expectedProduct) { throw 'Wrong product name in the installer file metadata.' }
     if ((Get-Item -LiteralPath $exe).VersionInfo.ProductVersion.Split('+')[0] -ne $version) { throw 'Wrong executable version.' }
     if ($registration.DisplayVersion -ne $version) { throw 'Wrong installer version.' }
     if ((Get-FileHash -LiteralPath (Join-Path $installDirectory 'Assets/app.ico') -Algorithm SHA256).Hash -ne $expectedIconHash) { throw 'Original application icon was changed.' }
@@ -54,14 +62,27 @@ function Uninstall-TestPackage {
 }
 try {
     $runKey.DeleteValue('ImeLayoutRouter', $false)
+    $testBrowserCompanion = $env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted'
+    $hostKeys = @('Google\Chrome','Microsoft\Edge') | ForEach-Object { "Software\$_\NativeMessagingHosts\ch.imelayoutrouter.numeric" }
     if ($previousInstallerPath) {
-        $previousVersion = if ($Edition -eq 'Simple') { '1.1.2' } else { '2.0.2' }
-        Install-TestPackage 'previous-version' $previousInstallerPath $previousVersion
+        $previousVersion = if ($Edition -eq 'Simple') { '1.1.2' } else { '2.0.3' }
+        $previousProduct = if ($Edition -eq 'Simple') { 'IME Layout Router V1' } else { 'IME Layout Router V2' }
+        $previousTasks = if ($testBrowserCompanion) { 'numericbrowser' } else { '' }
+        Install-TestPackage 'previous-version' -package $previousInstallerPath -version $previousVersion -tasks $previousTasks -productName $previousProduct
         $ownCommand = '"' + $exe + '"'
         $runKey.SetValue('ImeLayoutRouter', $ownCommand, [Microsoft.Win32.RegistryValueKind]::String)
-        Install-TestPackage 'upgrade-from-previous'
+        Install-TestPackage 'upgrade-from-previous' -reusePreviousChoices
         if ($runKey.GetValue('ImeLayoutRouter') -ne $ownCommand) { throw 'Upgrade changed own startup registration.' }
         if ((Get-SettingsFingerprint) -ne $settingsBefore) { throw 'Upgrade changed existing settings.' }
+        if ($testBrowserCompanion) {
+            $manifestPath = Join-Path $installDirectory 'numeric-host.json'
+            if (!(Test-Path -LiteralPath $manifestPath)) { throw 'Upgrade removed the previously selected companion.' }
+            foreach ($key in $hostKeys) {
+                if ([Microsoft.Win32.Registry]::GetValue("HKEY_CURRENT_USER\$key",'',$null) -ne $manifestPath) {
+                    throw 'Upgrade changed the existing browser companion registration.'
+                }
+            }
+        }
         Uninstall-TestPackage
         Write-Output "PASS $Edition upgrade from $previousVersion to $expectedVersion"
     }
@@ -105,10 +126,9 @@ try {
     if ($runKey.GetValue('ImeLayoutRouter') -ne $otherCommand) { throw 'Uninstall removed another edition startup registration.' }
     if ((Get-SettingsFingerprint) -ne $settingsBefore) { throw 'Installer lifecycle changed existing settings.' }
     Write-Output "PASS $Edition uninstall preserves other edition startup and existing settings"
-    if ($env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted') {
+    if ($testBrowserCompanion) {
         Install-TestPackage 'numeric-companion' -tasks 'numericbrowser'
         $manifestPath = Join-Path $installDirectory 'numeric-host.json'
-        $hostKeys = @('Google\Chrome','Microsoft\Edge') | ForEach-Object { "Software\$_\NativeMessagingHosts\ch.imelayoutrouter.numeric" }
         $manifest = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
         if ($manifest.path -ne 'ImeLayoutRouter.exe' -or @($manifest.allowed_origins).Count -ne 1 -or
             $manifest.allowed_origins[0] -ne 'chrome-extension://feaapoghfchepkmogdmdkcedfimopbpl/' -or
@@ -126,7 +146,7 @@ try {
             foreach ($key in $hostKeys) {
                 if ([Microsoft.Win32.Registry]::GetValue("HKEY_CURRENT_USER\$key",'',$null) -ne $peerManifest) { throw 'Uninstall did not preserve the other enabled edition.' }
             }
-            if ($null -ne $records.GetValue($editionName)) { throw 'Uninstall kept this edition registered.' }
+            if ($null -ne $records.GetValue($browserRegistration)) { throw 'Uninstall kept this edition registered.' }
         } finally {
             $records.DeleteValue($peerEdition,$false)
             $records.Dispose()

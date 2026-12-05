@@ -1,6 +1,6 @@
 {
   "name": {"message": "IMELayoutRouter 数字欄の判定"},
-  "description": {"message": "有効にしたサイトの数字欄をIMELayoutRouter V1・V2で判定します。"},
+  "description": {"message": "有効にしたサイトの数字欄をIMELayoutRouterで判定します。"},
   "enabled": {"message": "このサイトでは有効です。"},
   "disabled": {"message": "このサイトでは無効です。"},
   "enable": {"message": "このサイトで有効にする"},

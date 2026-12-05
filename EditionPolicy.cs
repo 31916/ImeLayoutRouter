@@ -7,7 +7,9 @@ static class EditionPolicy
     public static bool SupportsSource(ushort languageId) => languageId == 0x0411;
 #else
     public static bool IsSimple => false;
-    public const string Label = "V2 Full edition";
+    public const string ProductName = "IME Layout Router V1";
+    public const string Label = "V1 Full edition";
+    // Continue reading settings from earlier installations of the full edition.
     public const string SettingsFile = "settings-v2.json";
     public static bool SupportsSource(ushort languageId) => ImeLanguage.IsSupported(languageId);
 #endif

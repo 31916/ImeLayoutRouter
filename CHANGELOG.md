@@ -1,5 +1,11 @@
 # Change log
 
+## V1 1.1.0 — Full edition
+
+- Identify the former Full edition as IMELayoutRouter V1 in Installed Apps, the installer, the tray and the application settings.
+- Retain the former Full edition's installation identity, saved settings and optional Chrome and Edge companion during an in-place upgrade.
+- Use `ImeLayoutRouter-V1-Full-1.1.0-Setup.exe` for the new installer. The Japanese essentials edition is retired.
+
 ## 2026-11-04 — Ver1.1.3 / Ver2.0.3
 
 - Fixed routing for numeric web inputs that Chrome and Edge expose as ordinary

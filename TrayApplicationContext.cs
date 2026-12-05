@@ -71,7 +71,7 @@ sealed class TrayApplicationContext :
                         ),
 
                 Text =
-                    "IME Layout Router",
+                    EditionPolicy.ProductName,
 
                 ContextMenuStrip =
                     menu,
@@ -104,15 +104,15 @@ sealed class TrayApplicationContext :
                 string layout = state.Snapshot is { } snapshot ? LayoutName(snapshot) : T("取得不可", "Unavailable");
                 layoutItem.Text = T("現在の配列: ", "Current layout: ") + layout;
                 reasonItem.Text = state.Reason;
-                string tooltip = $"IME Layout Router\n{layout}\n{state.Reason}";
+                string tooltip = $"{EditionPolicy.ProductName}\n{layout}\n{state.Reason}";
                 notifyIcon.Text = tooltip.Length > 63 ? tooltip[..63] : tooltip;
             }
             if (monitorTask?.IsFaulted == true && !errorShown)
             {
                 errorShown = true;
-                notifyIcon.Text = "IME Layout Router - Stopped";
+                notifyIcon.Text = EditionPolicy.ProductName + " - Stopped";
                 reasonItem.Text = T("監視停止。設定を開くと再起動します。", "Monitor stopped. Open Settings to restart.");
-                notifyIcon.ShowBalloonTip(8000, "IME Layout Router",
+                notifyIcon.ShowBalloonTip(8000, EditionPolicy.ProductName,
                     "Routing stopped. Open Settings to restart. " + monitorTask.Exception?.GetBaseException().Message,
                     ToolTipIcon.Error);
             }
@@ -184,7 +184,7 @@ sealed class TrayApplicationContext :
         {
             MessageBox.Show(
                 ex.Message,
-                "IME Layout Router",
+                EditionPolicy.ProductName,
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error
             );
@@ -195,7 +195,7 @@ sealed class TrayApplicationContext :
         try { SettingsService.Save(form.SelectedConfiguration); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(ex.Message, "IME Layout Router", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(ex.Message, EditionPolicy.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
@@ -208,7 +208,7 @@ sealed class TrayApplicationContext :
         StopMonitor();
         Task previousTask = stoppedMonitor;
         errorShown = false;
-        notifyIcon.Text = "IME Layout Router";
+        notifyIcon.Text = EditionPolicy.ProductName;
 
         monitorCancellation =
             new CancellationTokenSource();
@@ -222,7 +222,7 @@ sealed class TrayApplicationContext :
         string? shortcutError = hotkeys.Apply(configuration.Preferences);
         shortcutItem.Text = shortcutError != null ? T("ショートカット: 登録失敗", "Shortcuts: registration failed")
             : configuration.Preferences.HotkeysEnabled ? T("ショートカット: 有効", "Shortcuts: enabled") : T("ショートカット: 無効", "Shortcuts: disabled");
-        if (shortcutError != null) notifyIcon.ShowBalloonTip(8000, "IME Layout Router",
+        if (shortcutError != null) notifyIcon.ShowBalloonTip(8000, EditionPolicy.ProductName,
             T("ショートカットを登録できませんでした。設定でキーを変更してください。\n", "Shortcuts could not be registered. Change the keys in Settings.\n") + shortcutError, ToolTipIcon.Warning);
 
         monitorTask =
@@ -323,12 +323,12 @@ sealed class TrayApplicationContext :
                 using var output = new StreamWriter(dialog.FileName);
                 RoutingMonitor.Diagnose(configuration, 30, output);
             });
-            if (notifyIcon.Visible) notifyIcon.ShowBalloonTip(5000, "IME Layout Router",
+            if (notifyIcon.Visible) notifyIcon.ShowBalloonTip(5000, EditionPolicy.ProductName,
                 "Diagnostic log saved.", ToolTipIcon.Info);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(ex.Message, "IME Layout Router", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(ex.Message, EditionPolicy.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

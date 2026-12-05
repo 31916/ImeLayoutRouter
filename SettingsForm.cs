@@ -29,8 +29,9 @@ sealed class SettingsForm : Form
         (List<InputProfile> Sources, List<InputProfile> Targets)? availableProfiles = null)
     {
         Icon = appIcon;
-        Text = currentConfiguration == null ? T("IME Layout Router — 初回設定", "IME Layout Router — First-time setup")
-            : T("IME Layout Router — 設定", "IME Layout Router — Settings");
+        Text = EditionPolicy.ProductName + " — " + (currentConfiguration == null
+            ? T("初回設定", "First-time setup")
+            : T("設定", "Settings"));
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(690, 620);
         MinimumSize = new Size(710, 650);

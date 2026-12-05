@@ -1,7 +1,7 @@
 # IMELayoutRouter (IME Layout Router)
 
 [Official downloads / 公式ダウンロード](https://31916.ch/IMELayoutRouter/)
-— IMEの直接入力を、指定したWindows入力レイアウトで。V1で多機能版を配布しています。
+— Windowsで、IMEの直接入力に使うキーボード配列を選べます。
 
 A Windows tray utility that selects an existing Windows input layout for IME
 direct/Latin input. Choose a source IME and a target layout already enabled in
@@ -55,12 +55,12 @@ and sends the request in [RoutingMonitor.cs](https://github.com/31916/ImeLayoutR
 
 V1 includes Japanese and English settings, application rules, shortcuts and guided setup.
 
-**Ver2.0.3** はChrome・Edgeが通常のテキスト欄としてWindowsに伝える数字欄に対応します。
+V1はChrome・Edgeが通常のテキスト欄としてWindowsに伝える数字欄に対応します。
 対象サイトでの自動切替には、インストーラーの任意の拡張を選び、ブラウザーでそのサイトを有効にしてください。
 通常の数値欄（`type="number"`）とメール欄には、これまでどおりWindowsの判定を使います。
 [拡張の設定手順と対象範囲](https://github.com/31916/ImeLayoutRouter/blob/V1/browser-extension/README.md#日本語)
 
-**Ver2.0.3 (full edition)** adds optional
+V1 includes optional
 Chrome/Edge support for numeric fields that Windows reports as text. Enable
 the companion for each site where you need it. Standard number and email
 fields continue to use the Windows accessibility path.
@@ -70,23 +70,21 @@ fields continue to use the Windows accessibility path.
 
 [Download page](https://31916.ch/IMELayoutRouter/) — Japanese and English.
 
-Release notes: [Ver1.1.3](docs/releases/v1-1.1.3.md) / [English](docs/releases/v1-1.1.3.en.md),
-[Ver2.0.3](docs/releases/v2-2.0.3.md) / [English](docs/releases/v2-2.0.3.en.md).
+Release notes for V1 Full 1.1.0 [日本語](docs/releases/v1-full-1.1.0.md) / [English](docs/releases/v1-full-1.1.0.en.md).
 [Development history and date sources](docs/releases/history.md).
 
 Installers are distributed directly from this website, with tested environments and limitations.
 The old prototype release has been retired; GitHub Releases is no longer used.
 
-Choose `ImeLayoutRouter-2.0.3-Setup.exe` (full edition). Check its SHA-256 against
+Choose `ImeLayoutRouter-V1-Full-1.1.0-Setup.exe`. Check its SHA-256 against
 the checksum file on the download page.
 The self-contained Windows x64 package does not require a separate .NET install.
 
-1. Exit an older running copy using its tray menu before upgrading from v1.
+1. Exit the running copy from the tray menu before installing. V1 Full updates the former Full edition in place.
 2. Start the new application and open **Settings**.
 3. Select a **Source IME** and **Target Keyboard Layout**.
 4. In V1, optionally enable **Route all enabled Japanese, Chinese and Korean IMEs**.
-5. Save. Legacy `settings.json` can be imported. New saves use `settings-v1.json`
-   or `settings-v2.json` and preserve the original file. Only one edition runs at a time.
+5. Save. V1 Full uses the former Full edition's settings. The older Japanese essentials edition used a separate file.
 
 Enable **Start IME Layout Router with Windows** to start at sign-in.
 A portable application's folder must stay in place when startup is enabled.
@@ -244,6 +242,5 @@ Read-only diagnostic CLI (works alongside an existing router):
 .\ImeLayoutRouter.exe --diagnose 30 .\diagnostic.log
 ```
 
-Configuration is stored in `%LOCALAPPDATA%\ImeLayoutRouter\settings-v1.json`
-or `settings-v2.json`; legacy `settings.json` is imported without replacing it.
+V1 Full stores configuration in `%LOCALAPPDATA%\ImeLayoutRouter\settings-v2.json` for compatibility with existing Full installations. It imports legacy `settings.json` without replacing that file.
 See [the investigation](https://github.com/31916/ImeLayoutRouter/blob/V1/docs/diagnosis.md) and [change log](CHANGELOG.md).

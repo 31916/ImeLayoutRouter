@@ -1,6 +1,6 @@
 {
   "name": {"message": "IMELayoutRouter numeric fields"},
-  "description": {"message": "Recognize numeric fields on sites you enable for IMELayoutRouter V1 or V2."},
+  "description": {"message": "Recognize numeric fields on sites you enable for IMELayoutRouter."},
   "enabled": {"message": "Enabled on this site."},
   "disabled": {"message": "Disabled on this site."},
   "enable": {"message": "Enable on this site"},
