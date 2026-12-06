@@ -47,8 +47,13 @@ function Install-TestPackage([string]$phase, [string]$package = $installerPath, 
     if ($registration.InstallLocation.TrimEnd('\') -ne $installDirectory) { throw 'Unexpected installation registration.' }
     if (!(Get-Item -LiteralPath $exe).VersionInfo.ProductName.StartsWith($productName, [StringComparison]::Ordinal) -or
         !$registration.DisplayName.StartsWith($productName, [StringComparison]::Ordinal)) { throw 'Wrong product name in executable or installer registration.' }
-    if ($Edition -eq 'Full' -and $package -eq $installerPath -and
-        (Get-Item -LiteralPath $package).VersionInfo.ProductName -ne $expectedProduct) { throw 'Wrong product name in the installer file metadata.' }
+    if ($Edition -eq 'Full' -and $package -eq $installerPath) {
+        # Inno Setup fills unused space in its fixed-size version strings with spaces.
+        $installerProduct = ([string](Get-Item -LiteralPath $package).VersionInfo.ProductName).TrimEnd(' ')
+        if ($installerProduct -cne $expectedProduct) {
+            throw "Wrong product name in the installer file metadata: '$installerProduct'."
+        }
+    }
     if ((Get-Item -LiteralPath $exe).VersionInfo.ProductVersion.Split('+')[0] -ne $version) { throw 'Wrong executable version.' }
     if ($registration.DisplayVersion -ne $version) { throw 'Wrong installer version.' }
     if ((Get-FileHash -LiteralPath (Join-Path $installDirectory 'Assets/app.ico') -Algorithm SHA256).Hash -ne $expectedIconHash) { throw 'Original application icon was changed.' }
