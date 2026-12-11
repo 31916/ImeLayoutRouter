@@ -1,7 +1,7 @@
 # Website assets and publication
 
 The production download pages are maintained in
-[31916/31916.github.io](https://github.com/31916/31916.github.io/tree/main/IMELayoutRouter),
+[31916/31916.github.io](https://github.com/31916/31916.github.io/tree/main/site/IMELayoutRouter),
 and published by that repository's GitHub Pages workflow:
 
 - Japanese: https://31916.ch/ime/
@@ -18,10 +18,11 @@ Existing installers are maintained in the website repository and are unaffected.
 Use `Assets/app.ico` unchanged in the application and website. The social images
 are 1200 x 630 PNG files composed from this icon and the forest-green/ivory palette:
 
-- `site/social-ja-v1-full.png`
-- `site/social-en-v1-full.png`
+- `site/social-ja.png`
+- `site/social-en.png`
 
-Keep the older sharing images at their existing URLs for previously shared links.
+The artwork omits edition and version labels. The website serves the matching
+language image at older image URLs used in previously shared links.
 
 Regenerate the images on Windows with:
 

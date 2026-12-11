@@ -43,10 +43,10 @@ jobs:
         shell: pwsh
         run: |
           $installer = (Get-ChildItem installer/output/*-Setup.exe).FullName
-          $previousName = if ('${{ matrix.edition }}' -eq 'Simple') { 'ImeLayoutRouter-1.1.2-Setup.exe' } else { 'ImeLayoutRouter-2.0.2-Setup.exe' }
+          $previousName = if ('${{ matrix.edition }}' -eq 'Simple') { 'ImeLayoutRouter-1.1.2-Setup.exe' } else { 'ImeLayoutRouter-2.0.3-Setup.exe' }
           $previous = Join-Path $env:RUNNER_TEMP $previousName
           Invoke-WebRequest "https://31916.ch/IMELayoutRouter/downloads/$previousName" -OutFile $previous
-          $expectedHash = if ('${{ matrix.edition }}' -eq 'Simple') { 'a979309513f61bf5dde1baec2fdcb62a4b4467d090b5577616347b912e630c4c' } else { 'e648a6cef8086caea3b302d031a5009669a02524487a8fc9957b05b39aeafe0d' }
+          $expectedHash = if ('${{ matrix.edition }}' -eq 'Simple') { 'a979309513f61bf5dde1baec2fdcb62a4b4467d090b5577616347b912e630c4c' } else { '69a38e588a40648390372bb1f257c35ad58861b6095df4c39970d3a3f82ea1a4' }
           if ((Get-FileHash $previous -Algorithm SHA256).Hash -ne $expectedHash) { throw 'Previous installer checksum mismatch.' }
           ./tools/Test-Installer.ps1 -Installer $installer -Edition '${{ matrix.edition }}' -TestRoot "$env:RUNNER_TEMP/ime-installer-test" -PreviousInstaller $previous
       - uses: actions/upload-artifact@v4
